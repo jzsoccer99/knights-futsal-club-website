@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Knights Futsal Club — Forged at The Foundry</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600;9..144,700;9..144,900&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --forge-black:#15100C;
+    --iron:#241E19;
+    --iron-light:#332B24;
+    --ash:#9A8F81;
+    --ash-dim:#6B6259;
+    --parchment:#F2EBDD;
+    --parchment-dim:#D8CEBC;
+
+    /* Real blacksmith temper colors, mapped 1:1 to the four Forge stages */
+    --heat:      #FFD873; /* straw-hot: Heat */
+    --pressure:  #E8590C; /* red-orange heat: Pressure */
+    --shape:     #8A5FB0; /* purple temper: Shape */
+    --temper:    #3E6A93; /* blue temper: Temper (spring-steel, permanent) */
+
+    --radius: 3px;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+
+  html, body{
+    max-width:100%;
+    overflow-x:hidden;
+  }
+  body{
+    background:var(--forge-black);
+    color:var(--parchment);
+    font-family:'IBM Plex Sans', sans-serif;
+    line-height:1.6;
+  }
+
+  h1,h2,h3,h4{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    letter-spacing:-0.01em;
+  }
+
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.72rem;
+    letter-spacing:0.28em;
+    text-transform:uppercase;
+    color:var(--ash);
+  }
+
+  a{color:inherit;text-decoration:none;}
+  img{max-width:100%;display:block;}
+
+  .wrap{
+    max-width:1180px;
+    margin:0 auto;
+    padding:0 2rem;
+  }
+
+  /* ---------- NAV ---------- */
+  header{
+    position:fixed;
+    top:0; left:0; right:0;
+    z-index:100;
+    background:rgba(21,16,12,0.82);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid rgba(255,255,255,0.06);
+  }
+  nav{
+    max-width:1180px;
+    margin:0 auto;
+    padding:1.1rem 2rem;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .brandmark{
+    display:flex;
+    align-items:center;
+    gap:0.65rem;
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:1.05rem;
+    letter-spacing:0.01em;
+  }
+  .brandmark .mark{
+    width:30px; height:30px;
+    position:relative;
+  }
+  .brandmark .mark svg{width:100%;height:100%;}
+  nav ul{
+    display:flex;
+    gap:2.1rem;
+    list-style:none;
+    font-size:0.86rem;
+    color:var(--ash);
+  }
+  nav ul a:hover{color:var(--parchment);}
+  .nav-cta{
+    border:1px solid var(--pressure);
+    color:var(--parchment) !important;
+    padding:0.5rem 1.1rem;
+    border-radius:var(--radius);
+    font-size:0.82rem !important;
+    transition:background 0.25s ease;
+  }
+  .nav-cta:hover{background:var(--pressure);}
+  .nav-links-desktop{display:flex;align-items:center;gap:2.1rem;}
+  @media(max-width:760px){
+    .nav-links-desktop ul{display:none;}
+  }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    position:relative;
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    padding:8rem 0 5rem 0;
+    background:
+      radial-gradient(ellipse 900px 600px at 50% 18%, rgba(232,89,12,0.20), transparent 60%),
+      radial-gradient(ellipse 700px 500px at 80% 70%, rgba(255,216,115,0.06), transparent 65%),
+      var(--forge-black);
+  }
+  .embers{
+    position:absolute;
+    inset:0;
+    overflow:hidden;
+    pointer-events:none;
+  }
+  .ember{
+    position:absolute;
+    bottom:-10px;
+    width:3px;height:3px;
+    border-radius:50%;
+    background:var(--heat);
+    box-shadow:0 0 6px 2px rgba(255,216,115,0.7);
+    opacity:0;
+    animation:rise linear infinite;
+  }
+  @keyframes rise{
+    0%{ transform:translateY(0) translateX(0); opacity:0; }
+    8%{ opacity:0.9; }
+    100%{ transform:translateY(-92vh) translateX(var(--drift,20px)); opacity:0; }
+  }
+
+  .hero-inner{
+    position:relative;
+    z-index:2;
+    max-width:1180px;
+    margin:0 auto;
+    padding:0 2rem;
+    width:100%;
+  }
+  .hero .eyebrow{margin-bottom:1.3rem;}
+  .hero h1{
+    font-size:clamp(2.6rem, 6.4vw, 5.2rem);
+    line-height:1.04;
+    color:var(--parchment);
+    max-width:15ch;
+  }
+  .hero h1 em{
+    font-style:italic;
+    color:var(--pressure);
+  }
+  .hero .lede{
+    margin-top:1.7rem;
+    max-width:46ch;
+    font-size:1.14rem;
+    color:var(--parchment-dim);
+  }
+  .hero-ctas{
+    margin-top:2.6rem;
+    display:flex;
+    gap:1rem;
+    flex-wrap:wrap;
+  }
+  .btn{
+    display:inline-block;
+    padding:0.9rem 1.7rem;
+    border-radius:var(--radius);
+    font-size:0.92rem;
+    font-weight:500;
+    transition:all 0.25s ease;
+  }
+  .btn-primary{
+    background:var(--pressure);
+    color:#fff;
+  }
+  .btn-primary:hover{background:#c94709; transform:translateY(-1px);}
+  .btn-ghost{
+    border:1px solid rgba(242,235,221,0.28);
+    color:var(--parchment);
+  }
+  .btn-ghost:hover{border-color:var(--parchment);}
+
+  .hero-scrollcue{
+    position:absolute;
+    bottom:2.2rem; left:50%;
+    transform:translateX(-50%);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.68rem;
+    letter-spacing:0.22em;
+    color:var(--ash-dim);
+    text-transform:uppercase;
+    z-index:2;
+  }
+
+  /* ---------- SECTION shell ---------- */
+  section{
+    padding:7rem 0;
+    position:relative;
+  }
+  .section-head{
+    max-width:640px;
+    margin-bottom:3.5rem;
+  }
+  .section-head h2{
+    font-size:clamp(1.9rem, 3.6vw, 2.7rem);
+    margin-top:0.9rem;
+    color:var(--parchment);
+  }
+  .section-head p{
+    margin-top:1rem;
+    color:var(--ash);
+    font-size:1.02rem;
+    max-width:56ch;
+  }
+
+  .reveal{
+    opacity:0;
+    transform:translateY(24px);
+    transition:opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.in-view{opacity:1; transform:translateY(0);}
+
+  /* ---------- MISSION ---------- */
+  .mission{
+    background:linear-gradient(180deg, var(--forge-black), var(--iron) 50%, var(--forge-black));
+    border-top:1px solid rgba(255,255,255,0.05);
+    border-bottom:1px solid rgba(255,255,255,0.05);
+  }
+  .mission .wrap{text-align:center;}
+  .mission blockquote{
+    font-family:'Fraunces', serif;
+    font-size:clamp(1.5rem, 3.4vw, 2.35rem);
+    font-weight:400;
+    font-style:italic;
+    line-height:1.45;
+    color:var(--parchment);
+    max-width:44ch;
+    margin:0 auto;
+  }
+  .mission blockquote .accent{
+    color:var(--pressure);
+    font-style:normal;
+    font-weight:600;
+  }
+  .mission .attribution{
+    margin-top:2.2rem;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.75rem;
+    letter-spacing:0.2em;
+    text-transform:uppercase;
+    color:var(--ash-dim);
+  }
+
+  /* ---------- FORGE SEQUENCE (signature section) ---------- */
+  .sequence{padding-top:6rem;}
+  .sequence-rail{
+    display:flex;
+    gap:0;
+    margin-top:2rem;
+    border-radius:6px;
+    overflow:hidden;
+    height:6px;
+    background:var(--iron-light);
+  }
+  .sequence-rail span{flex:1; transition:opacity 0.4s ease;}
+
+  .stage-list{
+    margin-top:4rem;
+    display:flex;
+    flex-direction:column;
+    gap:0;
+  }
+  .stage{
+    display:grid;
+    grid-template-columns:200px 1fr;
+    gap:2.5rem;
+    padding:3rem 0;
+    border-top:1px solid rgba(255,255,255,0.08);
+    align-items:start;
+  }
+  .stage:last-child{border-bottom:1px solid rgba(255,255,255,0.08);}
+
+  .stage-marker{
+    display:flex;
+    flex-direction:column;
+    gap:0.6rem;
+  }
+  .stage-swatch{
+    width:44px; height:44px;
+    border-radius:50%;
+    position:relative;
+  }
+  .stage-swatch::after{
+    content:"";
+    position:absolute; inset:-6px;
+    border-radius:50%;
+    border:1px solid currentColor;
+    opacity:0.35;
+  }
+  .stage-num{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.72rem;
+    letter-spacing:0.2em;
+    color:var(--ash-dim);
+  }
+  .stage-temp{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.72rem;
+    color:var(--ash-dim);
+  }
+
+  .stage-content h3{
+    font-size:1.9rem;
+    margin-bottom:0.3rem;
+  }
+  .stage-header-phrase{
+    font-family:'Fraunces', serif;
+    font-style:italic;
+    font-size:1.15rem;
+    margin-bottom:1.1rem;
+  }
+  .stage-content p{
+    color:var(--ash);
+    max-width:60ch;
+    margin-bottom:0.5rem;
+  }
+  .stage-tags{
+    margin-top:1.2rem;
+    display:flex;
+    flex-wrap:wrap;
+    gap:0.55rem;
+  }
+  .stage-tags span{
+    font-size:0.76rem;
+    padding:0.32rem 0.85rem;
+    border-radius:20px;
+    border:1px solid rgba(242,235,221,0.2);
+    color:var(--parchment-dim);
+  }
+
+  /* ---------- CODE ---------- */
+  .code-section{
+    background:var(--iron);
+  }
+  .code-grid{
+    margin-top:3rem;
+    display:grid;
+    grid-template-columns:repeat(2, 1fr);
+    gap:1.3rem;
+  }
+  @media(max-width:820px){ .code-grid{grid-template-columns:1fr;} }
+
+  .code-card{
+    background:var(--forge-black);
+    border:1px solid rgba(255,255,255,0.07);
+    border-radius:6px;
+    padding:2.1rem 2rem;
+    border-top:3px solid var(--stage-color, var(--pressure));
+  }
+  .code-card .eyebrow{color:var(--stage-color, var(--pressure));}
+  .code-card h4{
+    font-size:1.5rem;
+    margin:0.5rem 0 1.3rem 0;
+    font-style:italic;
+    font-weight:500;
+  }
+  .code-card ul{
+    list-style:none;
+  }
+  .code-card li{
+    position:relative;
+    padding-left:1.3rem;
+    margin-bottom:0.85rem;
+    color:var(--parchment-dim);
+    font-size:0.98rem;
+  }
+  .code-card li::before{
+    content:"";
+    position:absolute;
+    left:0; top:0.55em;
+    width:6px; height:6px;
+    border-radius:50%;
+    background:var(--stage-color, var(--pressure));
+  }
+
+  /* ---------- RANKS ---------- */
+  .ranks-ladder{
+    margin-top:3.5rem;
+    display:flex;
+    flex-direction:column;
+  }
+  .rank-row{
+    display:grid;
+    grid-template-columns:64px 200px 1fr 140px;
+    align-items:center;
+    gap:1.5rem;
+    padding:1.6rem 0;
+    border-top:1px solid rgba(255,255,255,0.08);
+  }
+  .ranks-ladder .rank-row:last-child{border-bottom:1px solid rgba(255,255,255,0.08);}
+  @media(max-width:760px){
+    .rank-row{grid-template-columns:44px 1fr; grid-template-areas:"n t" ". d" ". a";}
+    .rank-num{grid-area:n;}
+    .rank-title{grid-area:t;}
+    .rank-desc{grid-area:d;}
+    .rank-age{grid-area:a; justify-self:start !important;}
+  }
+  .rank-num{
+    font-family:'Fraunces', serif;
+    font-size:1.6rem;
+    color:var(--ash-dim);
+  }
+  .rank-title{
+    font-family:'Fraunces', serif;
+    font-size:1.3rem;
+    color:var(--parchment);
+  }
+  .rank-title span{
+    display:block;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.68rem;
+    color:var(--ash-dim);
+    letter-spacing:0.1em;
+    margin-top:0.25rem;
+    text-transform:uppercase;
+  }
+  .rank-desc{
+    color:var(--ash);
+    font-size:0.95rem;
+  }
+  .rank-age{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.8rem;
+    color:var(--ash-dim);
+    justify-self:end;
+    text-align:right;
+  }
+
+  /* ---------- GET INVOLVED ---------- */
+  .involved-grid{
+    margin-top:3rem;
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:1.5rem;
+  }
+  @media(max-width:900px){.involved-grid{grid-template-columns:1fr;}}
+  .involved-card{
+    background:var(--iron);
+    border:1px solid rgba(255,255,255,0.07);
+    border-radius:6px;
+    padding:2.3rem 2rem;
+    display:flex;
+    flex-direction:column;
+  }
+  .involved-card h3{
+    font-size:1.4rem;
+    margin:1rem 0 0.8rem 0;
+  }
+  .involved-card p{
+    color:var(--ash);
+    font-size:0.95rem;
+    flex-grow:1;
+  }
+  .involved-card .btn{
+    margin-top:1.6rem;
+    align-self:flex-start;
+  }
+  .icon-badge{
+    width:42px;height:42px;
+    border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    background:rgba(232,89,12,0.12);
+    color:var(--pressure);
+  }
+
+  /* ---------- FOOTER ---------- */
+  footer{
+    background:var(--forge-black);
+    border-top:1px solid rgba(255,255,255,0.08);
+    padding:3.5rem 0 2.5rem 0;
+  }
+  .footer-top{
+    display:flex;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:2rem;
+    padding-bottom:2.5rem;
+    border-bottom:1px solid rgba(255,255,255,0.07);
+  }
+  .footer-brand{
+    font-family:'Fraunces', serif;
+    font-size:1.3rem;
+  }
+  .footer-tagline{
+    margin-top:0.5rem;
+    color:var(--ash-dim);
+    font-size:0.9rem;
+    max-width:32ch;
+  }
+  footer nav ul{
+    display:flex;
+    gap:1.2rem 1.8rem;
+    flex-wrap:wrap;
+    list-style:none;
+    font-size:0.86rem;
+    color:var(--ash);
+  }
+  @media(max-width:600px){
+    .footer-top{flex-direction:column;}
+    footer nav ul{gap:0.8rem 1.2rem;}
+  }
+  .footer-bottom{
+    padding-top:1.8rem;
+    display:flex;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:1rem;
+    font-size:0.78rem;
+    color:var(--ash-dim);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <nav>
+    <div class="brandmark">
+      <span class="mark">
+        <svg viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M15 2 L26 8 V16 C26 22 21 27 15 28 C9 27 4 22 4 16 V8 Z" stroke="#E8590C" stroke-width="1.4"/>
+          <path d="M15 8 L15 21 M11 12 L19 17 M19 12 L11 17" stroke="#F2EBDD" stroke-width="1.2" stroke-linecap="round"/>
+        </svg>
+      </span>
+      Knights Futsal Club
+    </div>
+    <div class="nav-links-desktop">
+      <ul>
+        <li><a href="#mission">Mission</a></li>
+        <li><a href="#sequence">Forge Sequence</a></li>
+        <li><a href="#code">The Code</a></li>
+        <li><a href="#ranks">Ranks</a></li>
+      </ul>
+      <a href="#involved" class="nav-cta">Join the Knights</a>
+    </div>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="embers" id="embers"></div>
+  <div class="hero-inner">
+    <div class="eyebrow reveal">The Foundry &middot; Marshall, Texas</div>
+    <h1 class="reveal">Greatness is not born. <em>It is forged.</em></h1>
+    <p class="lede reveal">Knights Futsal Club exists to forge the character of young people — through discipline, competition, and service — so they become leaders of integrity on the court, at home, and in their community. Futsal is the forge; character is what we're building.</p>
+    <div class="hero-ctas reveal">
+      <a href="#involved" class="btn btn-primary">Join the Knights</a>
+      <a href="#sequence" class="btn btn-ghost">See how we forge character</a>
+    </div>
+  </div>
+  <div class="hero-scrollcue">Scroll — the forge begins ↓</div>
+</section>
+
+<section class="mission" id="mission">
+  <div class="wrap">
+    <div class="eyebrow reveal" style="text-align:center;">The Mission</div>
+    <blockquote class="reveal" style="margin-top:1.2rem;">
+      Every family that joins the Knights should feel it: a place where kids are pushed to compete hard, taught to serve without being asked, and held to <span class="accent">a standard that outlasts any scoreboard.</span>
+    </blockquote>
+    <div class="attribution reveal">Knights Futsal Club — Mission Statement</div>
+  </div>
+</section>
+
+<section class="sequence" id="sequence">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">The Forge Sequence</div>
+      <h2>Four stages. Every session. Every season.</h2>
+      <p>Real blacksmiths read the color of hot steel to know exactly what stage it's in — from white-hot to a permanent, tempered blue. We build a young man's character through the same four stages, every single Forge Session.</p>
+    </div>
+
+    <div class="sequence-rail reveal">
+      <span style="background:var(--heat);"></span>
+      <span style="background:var(--pressure);"></span>
+      <span style="background:var(--shape);"></span>
+      <span style="background:var(--temper);"></span>
+    </div>
+
+    <div class="stage-list">
+      <div class="stage reveal">
+        <div class="stage-marker">
+          <div class="stage-swatch" style="background:var(--heat); color:var(--heat);"></div>
+          <div class="stage-num">STAGE 01</div>
+          <div class="stage-temp">~1500°F &middot; straw</div>
+        </div>
+        <div class="stage-content">
+          <h3>Heat</h3>
+          <div class="stage-header-phrase" style="color:var(--heat);">"I show up hungry."</div>
+          <p>Getting hot enough to be shaped — physical readiness, mental coachability, motivation, and purpose, all blended into the opening of every Forge Session. You can't hammer cold iron; it just cracks. A kid has to be reachable before he can be reached.</p>
+          <div class="stage-tags">
+            <span>Coachable</span><span>Hungry</span><span>Purposeful</span><span>Prepared</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage reveal">
+        <div class="stage-marker">
+          <div class="stage-swatch" style="background:var(--pressure); color:var(--pressure);"></div>
+          <div class="stage-num">STAGE 02</div>
+          <div class="stage-temp">~600°F &middot; red heat</div>
+        </div>
+        <div class="stage-content">
+          <h3>Pressure</h3>
+          <div class="stage-header-phrase" style="color:var(--pressure);">"I don't break."</div>
+          <p>Discipline forged under real competition — scoreboards, fatigue, a bad call with the game on the line. Iron sharpens iron here. And the moment temptation to cut corners is highest is exactly when a Knight's integrity has to hold.</p>
+          <div class="stage-tags">
+            <span>Competitive</span><span>Resilient</span><span>Honest</span><span>Self-Standard</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage reveal">
+        <div class="stage-marker">
+          <div class="stage-swatch" style="background:var(--shape); color:var(--shape);"></div>
+          <div class="stage-num">STAGE 03</div>
+          <div class="stage-temp">~450°F &middot; purple</div>
+        </div>
+        <div class="stage-content">
+          <h3>Shape</h3>
+          <div class="stage-header-phrase" style="color:var(--shape);">"I don't hide."</div>
+          <p>Correction and formation — coaching, accountability, and peer-to-peer review, applied right after Pressure while it's still fresh. Shape without Pressure first is just lecturing. Shape after Pressure is coaching that actually sticks.</p>
+          <div class="stage-tags">
+            <span>Coached</span><span>Accountable</span><span>Reviewed</span><span>Reflective</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage reveal">
+        <div class="stage-marker">
+          <div class="stage-swatch" style="background:var(--temper); color:var(--temper);"></div>
+          <div class="stage-num">STAGE 04</div>
+          <div class="stage-temp">~570°F &middot; blue &middot; permanent</div>
+        </div>
+        <div class="stage-content">
+          <h3>Temper</h3>
+          <div class="stage-header-phrase" style="color:var(--temper);">"I don't keep it for myself."</div>
+          <p>Locking the shape in through service. An un-tempered blade is hard, but brittle — it holds an edge for a moment and shatters under real use. Temper is what makes a young man's character durable: he never lets a problem to be solved matter more than someone to be loved.</p>
+          <div class="stage-tags">
+            <span>Serving</span><span>Selfless</span><span>Durable</span><span>Legacy</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="code-section" id="code">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">The Knight's Code</div>
+      <h2>What every Knight signs his name to.</h2>
+      <p>Recited before Forge Sessions. Signed at induction. Not a description of who a Knight is — a personal claim about who he chooses to be.</p>
+    </div>
+
+    <div class="code-grid">
+      <div class="code-card reveal" style="--stage-color:var(--heat);">
+        <div class="eyebrow">Heat</div>
+        <h4>"I show up hungry."</h4>
+        <ul>
+          <li>I show up coachable.</li>
+          <li>I bring my best effort, even when no one's watching.</li>
+          <li>I know why I'm here.</li>
+        </ul>
+      </div>
+      <div class="code-card reveal" style="--stage-color:var(--pressure);">
+        <div class="eyebrow">Pressure</div>
+        <h4>"I don't break."</h4>
+        <ul>
+          <li>I compete hard, and I play fair.</li>
+          <li>I don't quit, and I get up each time I fall.</li>
+          <li>I am honest, no matter what it costs.</li>
+        </ul>
+      </div>
+      <div class="code-card reveal" style="--stage-color:var(--shape);">
+        <div class="eyebrow">Shape</div>
+        <h4>"I don't hide."</h4>
+        <ul>
+          <li>I don't dodge correction — I seek it.</li>
+          <li>I don't make excuses — I own it.</li>
+          <li>I don't lower the standard for myself — I raise it.</li>
+        </ul>
+      </div>
+      <div class="code-card reveal" style="--stage-color:var(--temper);">
+        <div class="eyebrow">Temper</div>
+        <h4>"I don't keep it for myself."</h4>
+        <ul>
+          <li>I serve without being asked, and don't need credit for it.</li>
+          <li>I leave every place better than I found it.</li>
+          <li>I never let a problem to be solved be more important than someone to be loved.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="ranks" id="ranks">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">The Ladder</div>
+      <h2>Rank is earned, not just aged into.</h2>
+      <p>Age sets the floor. Advancing takes a completed Forge Sequence and a life that actually holds to the Code — so every title still means something by the time a Knight reaches it.</p>
+    </div>
+
+    <div class="ranks-ladder">
+      <div class="rank-row reveal">
+        <div class="rank-num">01</div>
+        <div class="rank-title">Striker<span>Entry Rank</span></div>
+        <div class="rank-desc">The youngest Knights — high energy, still learning to direct that energy with purpose. Every Knight starts here.</div>
+        <div class="rank-age">Ages 10–11</div>
+      </div>
+      <div class="rank-row reveal">
+        <div class="rank-num">02</div>
+        <div class="rank-title">Apprentice<span>Age + Readiness</span></div>
+        <div class="rank-desc">Where real skill-building begins — the full Forge Sequence in earnest, cycle after cycle.</div>
+        <div class="rank-age">Ages 12–13</div>
+      </div>
+      <div class="rank-row reveal">
+        <div class="rank-num">03</div>
+        <div class="rank-title">Journeyman<span>Earned</span></div>
+        <div class="rank-desc">The first rank that isn't just about getting older — earned by completing a full Heat–Pressure–Shape–Temper cycle with real Code adherence.</div>
+        <div class="rank-age">14+</div>
+      </div>
+      <div class="rank-row reveal">
+        <div class="rank-num">04</div>
+        <div class="rank-title">Foreman<span>Selected</span></div>
+        <div class="rank-desc">A senior Journeyman who leads without yet being a Master — mentors younger Knights and sets the tone under real pressure. Selective, not automatic.</div>
+        <div class="rank-age">16+</div>
+      </div>
+      <div class="rank-row reveal">
+        <div class="rank-num">05</div>
+        <div class="rank-title">Master Smith<span>Coaching Staff</span></div>
+        <div class="rank-desc">The adults who run the Forge Sessions and hold the whole club to the standard first.</div>
+        <div class="rank-age">Coaches</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="involved" id="involved">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">Get Involved</div>
+      <h2>The Foundry runs on more than futsal.</h2>
+      <p>Whether your son is ready to be forged, or you want to help build the place where that happens — there's a role here for your family.</p>
+    </div>
+
+    <div class="involved-grid">
+      <div class="involved-card reveal">
+        <div class="icon-badge">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 2 L21 7 V17 L12 22 L3 17 V7 Z" stroke="currentColor" stroke-width="1.6"/></svg>
+        </div>
+        <h3>Join as a Knight</h3>
+        <p>Enroll your son at any age from Striker through Journeyman. Every Knight starts at Heat — coachable, hungry, and ready to be worked.</p>
+        <a href="#" class="btn btn-ghost">Start an application</a>
+      </div>
+      <div class="involved-card reveal">
+        <div class="icon-badge">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.5-9.5 9-9.5 9Z" stroke="currentColor" stroke-width="1.6"/></svg>
+        </div>
+        <h3>Serve With Us</h3>
+        <p>Temper only works when service is real. Join a park cleanup, a food drive, or a Habitat build alongside the Knights this season.</p>
+        <a href="#" class="btn btn-ghost">See service days</a>
+      </div>
+      <div class="involved-card reveal">
+        <div class="icon-badge">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 2 L12 22 M5 6 L19 6 M5 18 L19 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </div>
+        <h3>Become a Founding Knight</h3>
+        <p>Help us build The Foundry. Founding Knights give $1,000 toward our first facility and get their name on the permanent wall.</p>
+        <a href="#" class="btn btn-ghost">Support the build</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-top">
+      <div>
+        <div class="footer-brand">Knights Futsal Club</div>
+        <div class="footer-tagline">Forged at The Foundry. Character before championships.</div>
+      </div>
+      <nav>
+        <ul>
+          <li><a href="#mission">Mission</a></li>
+          <li><a href="#sequence">Forge Sequence</a></li>
+          <li><a href="#code">The Code</a></li>
+          <li><a href="#ranks">Ranks</a></li>
+          <li><a href="#involved">Get Involved</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Knights Futsal Club. A 501(c)(3) nonprofit.</span>
+      <span>The Foundry &middot; Marshall, Texas</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Ember particles
+  const emberField = document.getElementById('embers');
+  const emberCount = 22;
+  for(let i=0;i<emberCount;i++){
+    const e = document.createElement('div');
+    e.className='ember';
+    const left = Math.random()*100;
+    const dur = 6 + Math.random()*7;
+    const delay = Math.random()*10;
+    const drift = (Math.random()*60-30)+'px';
+    e.style.left = left+'%';
+    e.style.animationDuration = dur+'s';
+    e.style.animationDelay = delay+'s';
+    e.style.setProperty('--drift', drift);
+    emberField.appendChild(e);
+  }
+
+  // Scroll reveal
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting){
+        entry.target.classList.add('in-view');
+        io.unobserve(entry.target);
+      }
+    });
+  }, {threshold:0.12});
+  revealEls.forEach(el=>io.observe(el));
+
+  // Sequence rail dims stages not yet in view (subtle progressive glow)
+  const stages = document.querySelectorAll('.stage');
+  const railSpans = document.querySelectorAll('.sequence-rail span');
+  const stageIO = new IntersectionObserver((entries)=>{
+    entries.forEach(entry=>{
+      const idx = Array.from(stages).indexOf(entry.target);
+      if(entry.isIntersecting){
+        railSpans.forEach((s,i)=>{ s.style.opacity = i<=idx ? '1':'0.25'; });
+      }
+    });
+  }, {threshold:0.5});
+  stages.forEach(s=>stageIO.observe(s));
+</script>
+
+</body>
+</html>
